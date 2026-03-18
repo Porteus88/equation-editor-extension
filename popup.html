@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Equation Editor</title>
+  <!-- KaTeX: used locally for Copy HTML, Copy as Image, Paste to Page, and modal preview -->
+  <link rel="stylesheet" href="libs/katex.min.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body class="dark">
+  <div id="app">
+
+    <!-- ── Header ── -->
+    <header id="appHeader">
+      <div class="header-left">
+        <span class="logo">∑ Equation Editor</span>
+      </div>
+      <div class="header-right">
+        <button id="templateToggle" class="hdr-btn" title="Show / hide the visual template toolbar">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          Templates
+        </button>
+        <button id="favoritesToggle" class="hdr-btn" title="Favorites (starred equations)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          Favorites
+        </button>
+        <button id="themeToggle" class="hdr-btn theme-btn" title="Toggle light / dark mode">
+          <span id="themeIcon">☀</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ── Favorites Panel ── -->
+    <div id="favoritesPanel" class="slide-panel">
+      <div class="panel-header">
+        <span class="panel-title">Saved Equations</span>
+        <button id="closeFavorites" class="close-btn" title="Close">✕</button>
+      </div>
+      <div id="favoritesList" class="favorites-list">
+        <div class="empty-state">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" opacity="0.3"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <p>No favorites saved yet.<br>Click <strong>★ Save</strong> to add an equation.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Template Toolbar ── -->
+    <div id="templateToolbar" class="tpl-toolbar">
+      <div class="tpl-tabs" id="tplTabs"></div>
+      <div class="tpl-grid" id="tplGrid"></div>
+    </div>
+
+    <!-- ── Symbol Toolbar ── -->
+    <div id="toolbar">
+      <div class="toolbar-tabs" id="toolbarTabs"></div>
+      <div class="toolbar-symbols" id="toolbarSymbols"></div>
+    </div>
+
+    <!-- ── WYSIWYG Visual Editor (MathLive in sandboxed iframe) ── -->
+    <div id="previewContainer">
+      <div class="section-label">
+        <span>Visual Editor — Click inside to edit</span>
+        <span id="iframeStatus" class="render-status">loading…</span>
+      </div>
+      <!--
+        sandbox.html hosts a MathLive <math-field> element.
+        It communicates with popup.js via postMessage.
+        The sandboxed page is exempt from the MV3 extension CSP, so it
+        can load MathLive from the CDN.
+      -->
+      <iframe
+        id="mathIframe"
+        src="sandbox.html"
+        frameborder="0"
+        scrolling="no"
+        title="Visual equation editor"
+      ></iframe>
+      <div id="editorResizeHandle" title="Drag to resize · Double-click to reset"></div>
+    </div>
+
+    <!-- ── LaTeX / KaTeX Code (always visible, always editable) ── -->
+    <div id="inputContainer">
+      <div class="section-label">
+        <span>LaTeX / KaTeX — Edit here or in the visual editor above</span>
+        <div class="input-label-actions">
+          <button id="undoBtn" class="mini-btn" title="Undo last toolbar insertion (Ctrl+Z)">↩ Undo</button>
+          <button id="clearBtn" class="mini-btn" title="Clear equation">✕ Clear</button>
+          <button id="latexToggleBtn" class="mini-btn" title="Show / hide the LaTeX editor">▲ Hide</button>
+        </div>
+      </div>
+      <textarea
+        id="latexInput"
+        spellcheck="false"
+        placeholder="Type LaTeX here, e.g.  \frac{-b \pm \sqrt{b^2-4ac}}{2a}   …or click in the visual editor above."
+      ></textarea>
+    </div>
+
+    <!-- ── Action Bar ── -->
+    <div id="actionBar">
+      <!-- Primary paste action — spans full width on its own row -->
+      <button id="pasteToPageBtn" class="act-btn act-paste" title="Paste the rendered equation directly into the last focused text field on the page (D2L, Word Online, Gmail, etc.)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M12 12v6m-3-3h6"/></svg>
+        Paste Equation to Page
+      </button>
+    </div>
+    <div id="actionBar2">
+      <button id="copyLatexBtn" class="act-btn" title="Copy raw LaTeX code to clipboard">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        Copy LaTeX
+      </button>
+      <button id="copyImageBtn" class="act-btn act-image" title="Copy rendered equation as a PNG image — paste directly into D2L feedback fields, Word, PowerPoint, etc.">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        Copy Image
+      </button>
+      <button id="copyHtmlBtn" class="act-btn" title="Copy rendered KaTeX HTML to clipboard (for pasting into HTML editors)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        Copy HTML
+      </button>
+      <button id="saveFavBtn" class="act-btn" title="Save to favorites">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        Save ★
+      </button>
+    </div>
+
+    <!-- ── Status / Notification Strip ── -->
+    <div id="statusStrip" class="status-strip hidden">
+      <span id="statusMsg"></span>
+    </div>
+
+  <!-- ── Popup Resize Handle (bottom-right corner drag) ── -->
+  <div id="popupResizeHandle" title="Drag to resize · Double-click to reset"></div>
+
+  </div><!-- /#app -->
+
+  <!-- ── Save Favorite Modal ── -->
+  <div id="saveModal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <h3 class="modal-title">Save to Favorites</h3>
+      <div id="modalPreview" class="modal-preview"></div>
+      <label class="modal-label" for="favoriteNameInput">Name this equation:</label>
+      <input
+        type="text"
+        id="favoriteNameInput"
+        class="modal-input"
+        placeholder="e.g. Quadratic Formula"
+        maxlength="60"
+        autocomplete="off"
+      >
+      <div class="modal-actions">
+        <button id="confirmSaveBtn" class="act-btn act-primary">Save</button>
+        <button id="cancelSaveBtn" class="act-btn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- KaTeX JS loaded locally — used for Copy HTML, Copy Image, Paste to Page, modal preview -->
+  <script src="libs/katex.min.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

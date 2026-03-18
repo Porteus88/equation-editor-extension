@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!--
+    All scripts are served locally from within the extension package.
+    MathLive provides the WYSIWYG structured math editing experience.
+  -->
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      background: transparent;
+    }
+
+    /* ── MathLive math-field theming ── */
+    math-field {
+      display: block;
+      width: 100%;
+      min-height: 70px;
+      padding: 14px 18px;
+      font-size: 1.45em;
+      border: none;
+      outline: none;
+      overflow: hidden;
+
+      /* MathLive CSS custom properties */
+      --caret-color: var(--mf-accent);
+      --selection-background-color: var(--mf-sel);
+      --placeholder-color: var(--mf-ph);
+      --highlight-background-color: var(--mf-sel);
+      --smart-fence-color: var(--mf-accent);
+    }
+
+    /* Dark theme (default) */
+    body {
+      --mf-accent:   #7c6af7;
+      --mf-sel:      rgba(124, 106, 247, 0.25);
+      --mf-ph:       rgba(185, 185, 210, 0.65);  /* light grey placeholder boxes */
+      --mf-bg:       #10121e;
+      --mf-color:    #eceef8;
+    }
+    body math-field {
+      background: var(--mf-bg);
+      color:      var(--mf-color);
+    }
+
+    /* Light theme */
+    body.light {
+      --mf-accent:   #5046e4;
+      --mf-sel:      rgba(80, 70, 228, 0.20);
+      --mf-ph:       rgba(130, 130, 160, 0.70);  /* light grey placeholder boxes */
+      --mf-bg:       #fafbff;
+      --mf-color:    #151828;
+    }
+
+    /* Ensure KaTeX colors inside math-field follow theme */
+    .ML__latex { color: var(--mf-color); }
+  </style>
+</head>
+<body>
+  <math-field
+    id="mf"
+    math-virtual-keyboard-policy="manual"
+    placeholder="Click here to start editing…"
+  ></math-field>
+
+  <!-- MathLive loaded locally — no CDN dependency. -->
+  <script src="lib/mathlive.min.js"></script>
+  <!-- Redirect MathLive's font loader to the KaTeX fonts we already bundle. -->
+  <script>MathfieldElement.fontsDirectory = 'libs/fonts';</script>
+  <script src="sandbox.js"></script>
+</body>
+</html>

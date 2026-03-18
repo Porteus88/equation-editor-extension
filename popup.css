@@ -1,0 +1,874 @@
+/* ============================================================
+   Equation Editor — popup.css
+   Supports: .dark (default) and .light body classes
+   ============================================================ */
+
+/* ── Theme Variables ── */
+:root {
+  --radius: 6px;
+  --radius-sm: 4px;
+  --transition: 0.18s ease;
+  --font-mono: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+}
+
+body.dark {
+  --bg-0: #0d0f1a;
+  --bg-1: #141728;
+  --bg-2: #1c2038;
+  --bg-3: #242a48;
+  --bg-hover: #2a3158;
+  --accent: #7c6af7;
+  --accent-h: #9580ff;
+  --accent-dim: rgba(124, 106, 247, 0.18);
+  --danger: #f06080;
+  --success: #50e3a4;
+  --text-0: #eceef8;
+  --text-1: #a8b0d0;
+  --text-2: #5a6488;
+  --border: #252c4c;
+  --border-h: #3a4070;
+  --shadow: 0 4px 20px rgba(0,0,0,0.5);
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.35);
+  --code-bg: #0a0c16;
+  --preview-bg: #10121e;
+  --scrollbar-thumb: #2a3158;
+  --scrollbar-track: #10121e;
+}
+
+body.light {
+  --bg-0: #eef0f8;
+  --bg-1: #ffffff;
+  --bg-2: #e8ecf5;
+  --bg-3: #dde3f0;
+  --bg-hover: #d0d8ed;
+  --accent: #5046e4;
+  --accent-h: #6355f0;
+  --accent-dim: rgba(80, 70, 228, 0.12);
+  --danger: #dc2626;
+  --success: #059669;
+  --text-0: #151828;
+  --text-1: #3a4270;
+  --text-2: #7a84a8;
+  --border: #ccd3e8;
+  --border-h: #a8b4d0;
+  --shadow: 0 4px 20px rgba(0,0,0,0.12);
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.08);
+  --code-bg: #f0f2fa;
+  --preview-bg: #fafbff;
+  --scrollbar-thumb: #c0c8e0;
+  --scrollbar-track: #e8ecf5;
+}
+
+/* ── Base Reset ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  width: 640px;       /* JS may override via initPopupResize / saved popupWidth */
+  min-width: 480px;
+  min-height: 520px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 13px;
+  background: var(--bg-0);
+  color: var(--text-0);
+  overflow-x: hidden;
+  transition: background var(--transition), color var(--transition);
+}
+
+/* ── Scrollbars ── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 3px; }
+
+/* ── Typography ── */
+.logo {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text-0);
+}
+
+/* ── Header ── */
+#appHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--bg-1);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.header-right { display: flex; align-items: center; gap: 6px; }
+
+.hdr-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  background: var(--bg-2);
+  color: var(--text-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition), border-color var(--transition);
+}
+.hdr-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-0);
+  border-color: var(--border-h);
+}
+.theme-btn { padding: 5px 8px; font-size: 14px; }
+#themeIcon { line-height: 1; }
+
+/* ── Slide Panel (Favorites) ── */
+.slide-panel {
+  background: var(--bg-1);
+  overflow: hidden;
+  max-height: 0;
+  opacity: 0;
+  transition: max-height 0.28s ease, opacity 0.22s ease, border-bottom 0.28s ease;
+  border-bottom: none;
+}
+.slide-panel.open {
+  max-height: 280px;
+  opacity: 1;
+  border-bottom: 1px solid var(--border);
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.panel-title { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-1); }
+.close-btn {
+  background: none; border: none; cursor: pointer;
+  color: var(--text-2); font-size: 14px;
+  width: 24px; height: 24px; border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  transition: background var(--transition), color var(--transition);
+}
+.close-btn:hover { background: var(--bg-hover); color: var(--text-0); }
+
+.favorites-list {
+  padding: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.empty-state {
+  width: 100%;
+  text-align: center;
+  color: var(--text-2);
+  padding: 16px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.fav-card {
+  position: relative;
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 6px 28px 6px 8px;
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition);
+  max-width: 200px;
+  min-width: 80px;
+}
+.fav-card:hover { background: var(--bg-hover); border-color: var(--accent); }
+.fav-name {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-1);
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fav-latex {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fav-delete {
+  position: absolute;
+  top: 4px; right: 4px;
+  background: none; border: none;
+  color: var(--text-2); cursor: pointer;
+  font-size: 11px; line-height: 1;
+  width: 20px; height: 20px;
+  border-radius: 3px;
+  display: flex; align-items: center; justify-content: center;
+  transition: background var(--transition), color var(--transition);
+}
+.fav-delete:hover { background: var(--danger); color: #fff; }
+
+/* ── Toolbar ── */
+#toolbar {
+  background: var(--bg-1);
+  border-bottom: 1px solid var(--border);
+}
+
+.toolbar-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 6px 10px 0;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.toolbar-tabs::-webkit-scrollbar { display: none; }
+
+.tab-btn {
+  flex-shrink: 0;
+  padding: 5px 11px;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color var(--transition), border-color var(--transition);
+}
+.tab-btn:hover { color: var(--text-1); }
+.tab-btn.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.toolbar-symbols {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 8px 10px;
+  min-height: 52px;
+}
+
+.sym-btn {
+  padding: 5px 8px;
+  min-width: 36px;
+  min-height: 38px;
+  background: var(--bg-2);
+  color: var(--text-0);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  cursor: pointer;
+  font-family: 'Segoe UI Symbol', 'Arial Unicode MS', sans-serif;
+  transition: background var(--transition), border-color var(--transition), transform 0.1s, color var(--transition);
+  white-space: nowrap;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+/* KaTeX rendered inside a symbol button — inherit button color on hover */
+.sym-btn .katex { font-size: 1em; }
+.sym-btn:hover {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.sym-btn:hover .katex,
+.sym-btn:hover .katex * { color: var(--accent); }
+.sym-btn:active { transform: scale(0.92); }
+
+/* Scientific notation highlight */
+.sym-btn.sci-notation {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+.sym-btn.sci-notation:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* ── Section Labels ── */
+.section-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 12px;
+  background: var(--bg-1);
+  border-bottom: 1px solid var(--border);
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-2);
+  user-select: none;
+}
+/* Subtle left accent bar on section labels */
+.section-label::before {
+  content: '';
+  display: block;
+  width: 3px;
+  height: 14px;
+  background: var(--accent);
+  border-radius: 2px;
+  margin-right: 8px;
+  flex-shrink: 0;
+  opacity: 0.7;
+}
+/* The text span inside section-label shouldn't have the bar offset */
+.section-label > span:first-child { flex: 1; }
+.input-label-actions { display: flex; gap: 4px; }
+
+/* ── WYSIWYG Visual Editor (MathLive iframe) ── */
+#previewContainer {
+  background: var(--bg-1);
+  border-bottom: 1px solid var(--border);
+}
+
+#mathIframe {
+  display: block;
+  width: 100%;
+  height: 180px;   /* default; JS resizes dynamically */
+  border: none;
+  background: var(--preview-bg);
+  transition: height 0.2s ease;
+}
+
+/* KaTeX overrides — used for modal preview, Copy HTML, etc. */
+.dark .katex { color: var(--text-0); }
+.light .katex { color: var(--text-0); }
+.dark .katex .mord { color: var(--text-0); }
+
+.render-status {
+  font-size: 10px;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--text-2);
+}
+.render-status.error { color: var(--danger); }
+.render-status.ok    { color: var(--success); }
+
+/* ── LaTeX Input ── */
+#inputContainer {
+  background: var(--bg-1);
+  border-bottom: 1px solid var(--border);
+}
+
+#latexInput {
+  width: 100%;
+  min-height: 80px;
+  max-height: 140px;
+  padding: 10px 12px;
+  background: var(--code-bg);
+  color: var(--text-0);
+  border: none;
+  resize: vertical;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.6;
+  outline: none;
+  transition: background var(--transition);
+  display: block;
+}
+#latexInput::placeholder { color: var(--text-2); font-style: italic; }
+#latexInput:focus { background: var(--preview-bg); }
+
+/* Copy Image button — teal accent to stand out as the "D2L-ready" action */
+.act-image {
+  color: var(--success) !important;
+  border-color: color-mix(in srgb, var(--success) 40%, transparent) !important;
+}
+.act-image:hover {
+  background: color-mix(in srgb, var(--success) 12%, transparent) !important;
+  border-color: var(--success) !important;
+}
+
+/* ── Action Bar ── */
+#actionBar {
+  display: flex;
+  gap: 6px;
+  padding: 8px 12px 4px;
+  background: var(--bg-1);
+  border-top: 1px solid var(--border);
+}
+#actionBar2 {
+  display: flex;
+  gap: 6px;
+  padding: 4px 12px 10px;
+  background: var(--bg-1);
+}
+
+/* Full-width primary paste button */
+.act-paste {
+  flex: 1 1 100% !important;
+  background: var(--accent) !important;
+  color: #fff !important;
+  border-color: var(--accent) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  padding: 9px 12px !important;
+  justify-content: center;
+  gap: 7px;
+}
+.act-paste:hover {
+  background: var(--accent-h) !important;
+  border-color: var(--accent-h) !important;
+  box-shadow: 0 0 0 3px var(--accent-dim);
+}
+.act-paste:active { transform: scale(0.98) !important; }
+
+.act-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 10px;
+  background: var(--bg-2);
+  color: var(--text-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition), border-color var(--transition), transform 0.1s;
+  white-space: nowrap;
+}
+.act-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-0);
+  border-color: var(--border-h);
+}
+.act-btn:active { transform: scale(0.97); }
+.act-btn.act-primary {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.act-btn.act-primary:hover { background: var(--accent-h); border-color: var(--accent-h); }
+.act-btn.act-success { background: var(--success); color: #fff; border-color: var(--success); }
+
+/* ── Mini Buttons ── */
+.mini-btn {
+  padding: 3px 7px;
+  background: var(--bg-3);
+  color: var(--text-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition);
+  white-space: nowrap;
+}
+.mini-btn:hover { background: var(--bg-hover); color: var(--text-0); }
+
+/* ── Status Strip ── */
+.status-strip {
+  padding: 7px 14px;
+  font-size: 12px;
+  background: var(--bg-2);
+  color: var(--text-1);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: opacity 0.3s;
+}
+.status-strip.hidden { display: none; }
+.status-strip.success { background: rgba(80,227,164,0.12); color: var(--success); }
+.status-strip.error   { background: rgba(240,96,128,0.12); color: var(--danger); }
+
+/* ── Modal ── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  backdrop-filter: blur(2px);
+}
+.modal-overlay.hidden { display: none; }
+
+.modal-box {
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  width: 360px;
+  box-shadow: var(--shadow);
+}
+.modal-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-0);
+  margin-bottom: 12px;
+}
+.modal-preview {
+  min-height: 60px;
+  background: var(--preview-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.modal-label {
+  display: block;
+  font-size: 12px;
+  color: var(--text-1);
+  margin-bottom: 5px;
+}
+.modal-input {
+  width: 100%;
+  padding: 8px 10px;
+  background: var(--bg-2);
+  color: var(--text-0);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 13px;
+  outline: none;
+  transition: border-color var(--transition);
+  margin-bottom: 14px;
+}
+.modal-input:focus { border-color: var(--accent); }
+.modal-actions { display: flex; gap: 8px; }
+.modal-actions .act-btn { flex: 1; }
+
+/* ── Utility ── */
+.hidden { display: none !important; }
+
+/* ── Visual Editor Resize Handle ── */
+#editorResizeHandle {
+  height: 7px;
+  background: var(--bg-2);
+  border-top: 1px solid var(--border);
+  cursor: ns-resize;
+  position: relative;
+  flex-shrink: 0;
+  user-select: none;
+  transition: background var(--transition), border-color var(--transition);
+}
+#editorResizeHandle:hover,
+#editorResizeHandle.dragging {
+  background: var(--accent-dim);
+  border-top-color: var(--accent);
+}
+#editorResizeHandle::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 24px;
+  height: 3px;
+  border-top: 1px solid var(--text-2);
+  border-bottom: 1px solid var(--text-2);
+}
+
+/* ── LaTeX input collapsed state ── */
+#inputContainer.collapsed #latexInput {
+  display: none;
+}
+
+/* ============================================================
+   Template Toolbar
+   ============================================================ */
+
+/* ── Container — collapses when toggle off ── */
+.tpl-toolbar {
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: max-height 0.3s ease, opacity 0.22s ease;
+  border-bottom: none;
+  background: var(--bg-1);
+}
+.tpl-toolbar.open {
+  max-height: 230px;
+  opacity: 1;
+  border-bottom: 2px solid var(--accent);
+}
+
+/* ── Active state on header toggle button ── */
+#templateToggle.active {
+  background: var(--accent-dim);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* ── Category Tabs ── */
+.tpl-tabs {
+  display: flex;
+  gap: 1px;
+  padding: 5px 10px 0;
+  background: var(--bg-2);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tpl-tabs::-webkit-scrollbar { display: none; }
+
+.tpl-tab-btn {
+  flex-shrink: 0;
+  padding: 5px 12px;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  color: var(--text-2);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color var(--transition), border-color var(--transition), background var(--transition);
+  letter-spacing: 0.02em;
+}
+.tpl-tab-btn:hover { color: var(--text-1); background: var(--bg-hover); }
+.tpl-tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* ── Template Button Grid ── */
+.tpl-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 8px 10px;
+  background: var(--bg-1);
+  max-height: 166px;
+  overflow-y: auto;
+}
+
+/* ── Individual Template Button ── */
+.tpl-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 4px 4px;
+  min-width: 60px;
+  max-width: 72px;
+  min-height: 54px;
+  background: var(--bg-2);
+  color: var(--text-0);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition),
+              color var(--transition), transform 0.1s, box-shadow var(--transition);
+  gap: 3px;
+}
+.tpl-btn:hover {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-dim);
+}
+.tpl-btn:active { transform: scale(0.91); }
+
+/* Visual area — renders the math structure preview */
+.tpl-vis {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  width: 100%;
+  min-height: 28px;
+  font-family: 'Cambria Math', 'STIX Two Math', 'Times New Roman', serif;
+  font-size: 15px;
+  line-height: 1;
+  color: inherit;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Text label below visual */
+.tpl-lbl {
+  font-size: 9px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: var(--text-2);
+  text-align: center;
+  line-height: 1.1;
+  white-space: nowrap;
+  max-width: 64px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color var(--transition);
+}
+.tpl-btn:hover .tpl-lbl { color: var(--accent); }
+
+/* ── Visual sub-elements ── */
+
+/* Fraction visual: numerator / bar / denominator */
+.tv-frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.15;
+  gap: 0;
+  vertical-align: middle;
+}
+.tv-bar {
+  width: 20px;
+  height: 1px;
+  background: currentColor;
+  margin: 1px 0;
+  flex-shrink: 0;
+  display: block;
+}
+
+/* Big-operator vertical layout */
+.tv-bigop-stack {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.1;
+  gap: 0;
+}
+.tv-small {
+  font-size: 8px;
+  line-height: 1.2;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+/* Delimiters */
+.tv-delim {
+  font-size: 17px;
+  font-family: 'Cambria Math', 'Times New Roman', serif;
+}
+.tv-big-delim {
+  font-size: 14px;
+  font-family: 'Cambria Math', 'Times New Roman', serif;
+}
+
+/* Boxed visual */
+.tv-boxed {
+  display: inline-block;
+  border: 1.5px solid currentColor;
+  padding: 0 4px;
+  border-radius: 2px;
+  font-size: 13px;
+}
+
+/* Brace visuals */
+.tv-brace-stack {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  line-height: 1;
+  font-size: 11px;
+}
+.tv-brace-sym {
+  font-size: 16px;
+  line-height: 0.9;
+}
+
+/* Accent visuals */
+.tv-hat::after   { content: ' ̂'; }
+.tv-tilde::after { content: ' ̃'; }
+.tv-vec::after   { content: '⃗'; }
+.tv-dot::after   { content: ' ̇'; }
+.tv-ddot::after  { content: ' ̈'; }
+
+/* Overset / underset visual */
+.tv-overset {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  line-height: 1.2;
+}
+
+/* Sqrt visual */
+.tv-sqrt-wrap {
+  display: inline-flex;
+  align-items: center;
+  font-size: 14px;
+}
+.tv-sqrt-rad  { font-size: 16px; margin-right: 0; }
+.tv-sqrt-arg  { text-decoration: overline; font-size: 13px; }
+.tv-nroot-wrap {
+  display: inline-flex;
+  align-items: flex-start;
+  font-size: 13px;
+}
+.tv-nroot-n   { font-size: 8px; line-height: 1; margin-top: 2px; }
+
+/* Script visuals */
+.tv-pow-wrap { display: inline-flex; align-items: flex-start; font-size: 15px; }
+.tv-pow-wrap sup { font-size: 9px; line-height: 1; }
+.tv-sub-wrap { display: inline-flex; align-items: flex-end; font-size: 15px; }
+.tv-sub-wrap sub { font-size: 9px; line-height: 1; }
+.tv-both-wrap {
+  display: inline-flex;
+  align-items: center;
+  font-size: 14px;
+  line-height: 1;
+}
+.tv-scripts {
+  display: inline-flex;
+  flex-direction: column;
+  font-size: 8px;
+  line-height: 1.4;
+  margin-left: 1px;
+  vertical-align: middle;
+}
+
+/* Arrow-with-label visual */
+.tv-labeled-arr {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  line-height: 1;
+}
+.tv-arr-label { font-size: 8px; font-family: sans-serif; }
+.tv-arr-sym   { font-size: 15px; line-height: 1; }
+
+/* ── Popup Resize Handle (bottom-right corner) ── */
+#popupResizeHandle {
+  position: fixed;
+  bottom: 0;
+  right: 0;
+  width: 18px;
+  height: 18px;
+  cursor: nwse-resize;
+  z-index: 9999;
+  /* Diagonal grip lines */
+  background:
+    linear-gradient(
+      135deg,
+      transparent 30%,
+      var(--text-2) 30%, var(--text-2) 34%,
+      transparent 34%,
+      transparent 54%,
+      var(--text-2) 54%, var(--text-2) 58%,
+      transparent 58%,
+      transparent 74%,
+      var(--text-2) 74%, var(--text-2) 78%,
+      transparent 78%
+    );
+  opacity: 0.45;
+  transition: opacity var(--transition);
+}
+#popupResizeHandle:hover,
+#popupResizeHandle.dragging { opacity: 1; }

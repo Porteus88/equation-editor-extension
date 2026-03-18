@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "Equation Editor — Math & Science",
+  "version": "2.0.0",
+  "description": "WYSIWYG equation editor — click-to-edit visual math, MathLive structured editing, KaTeX rendering, and direct paste into D2L, Word Online, Google Docs, and more.",
+  "permissions": [
+    "storage",
+    "activeTab",
+    "clipboardWrite",
+    "scripting"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Equation Editor"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["libs/katex.min.css", "libs/fonts/*.woff2", "lib/mathlive.min.js"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}
